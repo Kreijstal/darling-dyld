@@ -55,6 +55,8 @@ include_directories(${CMAKE_CURRENT_SOURCE_DIR}/launch-cache)
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 # dserver_system_config_t, for the code signing configuration
 include_directories(${CMAKE_SOURCE_DIR}/src/external/darlingserver/include)
+# tsd_rewrite.h, for the images mapped at run time (DarlingTSDImage.h)
+include_directories(${CMAKE_SOURCE_DIR}/src/startup/mldr)
 include_directories(BEFORE ${CMAKE_CURRENT_SOURCE_DIR}/include
 	${CMAKE_CURRENT_SOURCE_DIR}/include/mach-o
 	${CMAKE_CURRENT_SOURCE_DIR}/dyld3/shared-cache
