@@ -809,9 +809,11 @@ void ImageLoader::recursiveLoadLibraries(const LinkContext& context, bool prefli
 				//if ( context.verbosePrebinding )
 				//	fprintf(stderr, "dyld: exception during processing for %s referencing %s\n", this->getPath(), dependentLib->getPath());		
 #if defined(DARLING) && TARGET_OS_OSX
-				// Darling has only some of iOS's frameworks. An iOS app that
-				// links a missing one starts anyway, as if it were weak-linked.
-				bool missingAsWeak = context.iOSMissingAsWeak && strstr(msg, "image not found") != NULL;
+				// Darling has only some of iOS's frameworks (and some Swift overlays
+				// lack an arm64 slice). An iOS app that links a missing or wrong-arch
+				// system library starts anyway, as if it were weak-linked.
+				bool missingAsWeak = context.iOSMissingAsWeak &&
+					(strstr(msg, "image not found") != NULL || strstr(msg, "no matching architecture") != NULL);
 				if ( missingAsWeak )
 					dyld::log("dyld: %s links %s, which Darling does not have; its symbols are NULL\n", this->getShortName(), requiredLibInfo.name);
 #else
