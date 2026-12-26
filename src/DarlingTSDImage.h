@@ -41,9 +41,10 @@ Result rewrite(const Segment* segment, size_t commandBytes, uint8_t* memory,
             return InvalidMetadata;
         uint64_t delta = section.addr - segment->vmaddr;
         if (delta != section.offset - segment->fileoff || delta > mappedBytes ||
-            section.size > mappedBytes - delta || (delta & 3) ||
-            ((reinterpret_cast<uintptr_t>(memory) + delta) & 3)) return InvalidMetadata;
+            section.size > mappedBytes - delta) return InvalidMetadata;
         if (!section.size) continue;
+        if ((delta & 3) || ((reinterpret_cast<uintptr_t>(memory) + delta) & 3))
+            return InvalidMetadata;
         if (!readable) return UnreadableMapping;
         size_t words = static_cast<size_t>(section.size / sizeof(uint32_t));
         const uint32_t* code = reinterpret_cast<const uint32_t*>(memory + delta);
@@ -56,7 +57,7 @@ Result rewrite(const Segment* segment, size_t commandBytes, uint8_t* memory,
     if (!protect(true)) return ProtectionFailed;
     for (uint32_t i = 0; i < segment->nsects; ++i) {
         const Section& section = sections[i];
-        if (!isCode(section.flags)) continue;
+        if (!isCode(section.flags) || !section.size) continue;
         size_t delta = static_cast<size_t>(section.addr - segment->vmaddr);
         mldr_tsd_rewrite_reads(reinterpret_cast<uint32_t*>(memory + delta),
             static_cast<size_t>(section.size / sizeof(uint32_t)), slot);
